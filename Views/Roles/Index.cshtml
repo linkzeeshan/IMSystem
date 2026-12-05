@@ -1,0 +1,4 @@
+@model IReadOnlyList<RoleVm>
+@{ ViewData["Title"] = "Roles"; }
+@await Html.PartialAsync("_PageHeader", new PageHeaderVm("Roles", "Role catalogue for multi-role user assignment and future permission policies.", "Create Role", "#", "Export", "#"))
+<div class="table-card"><table class="data-table"><thead><tr><th>Role</th><th>Description</th><th>Users</th><th>Type</th><th></th></tr></thead><tbody>@foreach(var r in Model){<tr><td><strong>@r.Name</strong></td><td>@r.Description</td><td>@r.UserCount</td><td>@await Html.PartialAsync("_StatusBadge", new StatusBadgeVm(r.IsSystem?"System":"Custom", r.IsSystem?"blue":"slate"))</td><td><div class="row-actions"><a href="#">Edit</a><a href="#">Delete</a></div></td></tr>}</tbody></table></div>

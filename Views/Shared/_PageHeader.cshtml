@@ -1,0 +1,22 @@
+@model PageHeaderVm
+<div class="page-header">
+    <div>
+        <p class="eyebrow">Operations workspace</p>
+        <h1>@Model.Title</h1>
+        <p class="subtitle">@Model.Subtitle</p>
+    </div>
+    <div class="page-actions">
+        @if (!string.IsNullOrWhiteSpace(Model.SecondaryText)) { <a class="btn btn-secondary" href="@(Model.SecondaryUrl ?? "#")">@Model.SecondaryText</a> }
+        @if (!string.IsNullOrWhiteSpace(Model.PrimaryText))
+        {
+            if (Model.PrimaryUrl == "#new")
+            {
+                <button class="btn btn-primary" type="button" data-open-modal="new">@Model.PrimaryText</button>
+            }
+            else
+            {
+                <a class="btn btn-primary" href="@(Model.PrimaryUrl ?? "#")">@Model.PrimaryText</a>
+            }
+        }
+    </div>
+</div>

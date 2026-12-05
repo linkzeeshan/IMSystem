@@ -1,0 +1,7 @@
+@model IReadOnlyList<ActivityVm>
+<div class="timeline">
+@foreach (var item in Model)
+{
+    <div class="timeline-item"><span class="dot badge-@item.Tone"></span><div><strong>@item.Title</strong><p>@item.Description</p><small>@item.Actor · @item.Timestamp.ToString("MMM dd, h:mm tt")</small></div></div>
+}
+</div>

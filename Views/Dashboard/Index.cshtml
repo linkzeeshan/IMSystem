@@ -1,0 +1,16 @@
+@model DashboardViewModel
+@{ ViewData["Title"] = "Dashboard"; }
+@await Html.PartialAsync("_PageHeader", new PageHeaderVm("Dashboard", "Operational command center for bookings, stock, delivery orders and invoices.", "New Booking", "/Bookings/Create", "Export Snapshot", "#"))
+<section class="kpi-grid">
+@foreach (var kpi in Model.Kpis)
+{
+    <a class="kpi-card tone-@kpi.Tone" href="@kpi.Url"><span class="kpi-icon" aria-hidden="true">@kpi.Title.Substring(0, Math.Min(2, kpi.Title.Length)).ToUpperInvariant()</span><div><p>@kpi.Title</p><h2>@kpi.Value</h2><small>@kpi.Subtitle</small></div></a>
+}
+</section>
+<section class="dashboard-grid">
+    <div class="panel span-2"><div class="panel-head"><h3>Booking Status Distribution</h3><a href="/Bookings">View board</a></div><div class="bar-list">@foreach(var s in Model.BookingStatuses){<div class="bar-row"><span>@s.Label</span><div class="bar"><i class="badge-@s.Tone" style="width:@(Math.Min(100, s.Count*14))%"></i></div><b>@s.Count</b></div>}</div></div>
+    <div class="panel"><div class="panel-head"><h3>Stock by Godown</h3><a href="/Stock">Stock</a></div><div class="bar-list compact">@foreach(var s in Model.StockByGodown){<div class="bar-row"><span>@s.Label</span><div class="bar"><i class="badge-blue" style="width:@(Math.Min(100, s.Count/35))%"></i></div><b>@s.Count</b></div>}</div></div>
+    <div class="panel"><div class="panel-head"><h3>DOs Expiring Soon</h3><a href="/DeliveryOrders">Open</a></div><div class="stack-list">@foreach(var d in Model.ExpiringDeliveryOrders){<a class="list-card" href="/DeliveryOrders/Details/@d.Id"><strong>@d.DoNumber</strong><span>@d.Buyer · @d.LotNo</span><em>@(d.DaysToExpire < 0 ? "Expired" : d.DaysToExpire + " days")</em></a>}</div></div>
+    <div class="panel"><div class="panel-head"><h3>Recent Invoices</h3><a href="/Invoices">Invoices</a></div><div class="stack-list">@foreach(var i in Model.RecentInvoices){<a class="list-card" href="/Invoices/Details/@i.Id"><strong>@i.InvoiceNo</strong><span>@i.Buyer</span><em>@i.TotalAmount.ToString("C0")</em></a>}</div></div>
+    <div class="panel span-2"><div class="panel-head"><h3>Recent Activity</h3><a href="#">Audit trail</a></div><partial name="_ActivityTimeline" model="Model.Activities" /></div>
+</section>

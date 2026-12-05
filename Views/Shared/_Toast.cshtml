@@ -1,0 +1,4 @@
+@if (TempData["Toast"] is string message)
+{
+    <div class="toast show" data-toast role="status" aria-live="polite"><span aria-hidden="true">✓</span><strong>@message</strong><button type="button" data-close-toast aria-label="Dismiss notification">×</button></div>
+}

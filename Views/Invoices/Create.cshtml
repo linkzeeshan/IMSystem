@@ -1,0 +1,10 @@
+@model InvoiceListViewModel
+@{ ViewData["Title"] = "Create Invoice"; }
+@await Html.PartialAsync("_PageHeader", new PageHeaderVm("Create Invoice", "Three-step mock billing flow: select DOs, add charges, review invoice.", null, null, "Back to Invoices", "/Invoices"))
+<div class="wizard" data-wizard>
+    <div class="wizard-steps"><button class="active" data-step="1">1 Select DOs</button><button data-step="2">2 Charges</button><button data-step="3">3 Review</button></div>
+    <section class="wizard-panel active" data-panel="1"><h3>Select Delivery Orders</h3><div class="select-list">@foreach(var d in Model.AvailableDos.Take(6)){<label class="select-row"><input type="checkbox" checked="@(d.Id<3)" /><span><strong>@d.DoNumber</strong><small>@d.Buyer · @d.LotNo · @d.Quantity units</small></span><em>@d.Godown</em></label>}</div></section>
+    <section class="wizard-panel" data-panel="2"><h3>Additional Charges</h3><div class="field-grid"><label>Weight<input type="number" value="1200" /></label><label>Tulai<input type="number" value="85" /></label><label>Plastic<input type="number" value="140" /></label><label>Bardana<input type="number" value="175" /></label><label>Cartage<input type="number" value="350" /></label></div></section>
+    <section class="wizard-panel" data-panel="3"><h3>Invoice Review</h3><div class="invoice-preview"><h2>INV-MOCK-NEW</h2><p>Buyer: Zain Traders</p><table><tr><td>Linked DOs</td><td>DO-20260401-201, DO-20260402-202</td></tr><tr><td>Items Amount</td><td>$8,450</td></tr><tr><td>Charges</td><td>$750</td></tr><tr><th>Total</th><th>$9,200</th></tr></table></div></section>
+    <div class="sticky-actions"><a class="btn btn-ghost" href="/Invoices">Cancel</a><button class="btn btn-secondary" type="button" data-prev-step>Previous</button><button class="btn btn-primary" type="button" data-next-step>Next / Create</button></div>
+</div>

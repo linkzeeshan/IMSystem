@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - InventoryOS</title>
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/responsive.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-shell">
+        <partial name="_Sidebar" />
+        <main class="app-main">
+            <partial name="_Topbar" />
+            <section class="page-canvas">
+                @RenderBody()
+            </section>
+        </main>
+    </div>
+    <button class="mobile-backdrop" id="mobile-backdrop" type="button" aria-label="Close navigation" tabindex="-1"></button>
+    <partial name="_Toast" />
+    <script src="~/js/app-ui.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

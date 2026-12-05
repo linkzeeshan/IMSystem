@@ -1,0 +1,21 @@
+@model BookingListViewModel
+@{ ViewData["Title"] = "Bookings"; var statuses = Model.Statuses.Select(x=>x.Name).ToList(); }
+@await Html.PartialAsync("_PageHeader", new PageHeaderVm("Bookings", "Manage import bookings, shipment documents, finance status and stock readiness.", "New Booking", "/Bookings/Create", "Export", "#"))
+@await Html.PartialAsync("_FilterBar", new FilterBarVm("Search booking no, BL, invoice, party, container...", "booking"))
+<div class="quick-tabs">
+    <a class="chip" href="/Bookings">All</a>
+    @foreach (var s in statuses) { <a class="chip" href="/Bookings?status=@Uri.EscapeDataString(s)">@s</a> }
+</div>
+<div class="table-card booking-table">
+<table class="data-table wide">
+<thead><tr><th>Booking No</th><th>Company</th><th>Shipping Line</th><th>BL No</th><th>Invoice No</th><th>Booking Date</th><th>Arrival</th><th>Party</th><th>Container</th><th>Weight</th><th>Total</th><th>Advance</th><th>Bank</th><th>Status</th><th></th></tr></thead>
+<tbody>
+@foreach (var b in Model.Bookings)
+{
+<tr>
+<td><a class="link-strong" href="/Bookings/Details/@b.Id">@b.BookingNo</a></td><td>@b.Company</td><td>@b.ShippingLine</td><td>@b.BlNumber</td><td>@b.InvoiceNumber</td><td>@b.BookingDate.ToString("MMM dd")</td><td>@b.ArrivalDate.ToString("MMM dd")</td><td>@b.Party</td><td>@b.ContainerNumber</td><td>@b.Weight.ToString("N1")</td><td>@b.TotalAmount.ToString("C0")</td><td>@b.RemainingAdvance.ToString("C0")</td><td>@b.Bank</td><td>@await Html.PartialAsync("_StatusBadge", new StatusBadgeVm(b.Status, b.StatusTone))</td><td><div class="row-actions"><a href="/Bookings/Details/@b.Id">View</a><a href="/Bookings/Edit/@b.Id">Edit</a>@if(b.CanCreateStock){<a href="/Stock/Create">Create Stock</a>}</div></td>
+</tr>
+}
+</tbody></table>
+</div>
+<div class="mobile-cards booking-mobile-cards">@foreach(var b in Model.Bookings){<a class="mobile-card" href="/Bookings/Details/@b.Id"><div><strong>@b.BookingNo</strong><span>@b.Company · @b.Party</span></div>@await Html.PartialAsync("_StatusBadge", new StatusBadgeVm(b.Status, b.StatusTone))</a>}</div>

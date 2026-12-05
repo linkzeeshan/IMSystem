@@ -1,0 +1,4 @@
+@model IReadOnlyList<SettingsLandingCardVm>
+@{ ViewData["Title"] = "Settings"; }
+@await Html.PartialAsync("_PageHeader", new PageHeaderVm("Settings / Master Data", "Configure all dropdowns used by bookings, stock, delivery orders and invoices.", null, null, null, null))
+<section class="settings-grid">@foreach(var c in Model){<a class="settings-card" href="/Settings/@c.Type"><span class="settings-icon" aria-hidden="true">@c.Title.Substring(0, Math.Min(2, c.Title.Length)).ToUpperInvariant()</span><h3>@c.Title</h3><p>@c.Description</p><div class="settings-meta"><span>@c.Count records</span><span>@c.ActiveCount active</span><span>@c.InactiveCount inactive</span></div><b>Manage →</b></a>}</section>

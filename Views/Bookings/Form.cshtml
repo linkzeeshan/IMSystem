@@ -1,0 +1,23 @@
+@model BookingFormViewModel
+@{ ViewData["Title"] = Model.IsEdit ? "Edit Booking" : "New Booking"; var b = Model.Booking; }
+@await Html.PartialAsync("_PageHeader", new PageHeaderVm((Model.IsEdit ? "Edit Booking" : "New Booking"), "Capture shipment, commercial, document and clearance details.", null, null, "Back to Bookings", "/Bookings"))
+<form asp-controller="Bookings" asp-action="Save" method="post" class="form-shell">
+@Html.AntiForgeryToken()
+<input type="hidden" name="Id" value="@b.Id" />
+<div class="form-grid">
+<section class="form-section"><h3>Basic Information</h3><div class="field-grid">
+<label>Booking No<input name="BookingNo" value="@b.BookingNo" readonly /></label>
+<label>Company<select name="Company">@foreach(var x in Model.Lookups.Companies){<option selected="@(x.Name==b.Company)">@x.Name</option>}</select></label>
+<label>Shipping Line<select name="ShippingLine">@foreach(var x in Model.Lookups.ShippingLines){<option selected="@(x.Name==b.ShippingLine)">@x.Name</option>}</select></label>
+<label>Country<select name="Country">@foreach(var x in Model.Lookups.Countries){<option selected="@(x.Name==b.Country)">@x.Name</option>}</select></label>
+<label>Party<select name="Party">@foreach(var x in Model.Lookups.Parties){<option selected="@(x.Name==b.Party)">@x.Name</option>}</select></label>
+<label>Booking For<input name="BookingFor" value="@b.BookingFor" /></label>
+</div></section>
+<section class="form-section"><h3>Shipment / Container</h3><div class="field-grid">
+<label>BL Number<input name="BlNumber" value="@b.BlNumber" /></label><label>Invoice Number<input name="InvoiceNumber" value="@b.InvoiceNumber" /></label><label>Container Number<input name="ContainerNumber" value="@b.ContainerNumber" /></label><label>No. of Containers<input type="number" name="NumberOfContainers" value="@b.NumberOfContainers" /></label><label>Booking Date<input type="date" name="BookingDate" value="@b.BookingDate.ToString("yyyy-MM-dd")" /></label><label>Shipment Date<input type="date" name="ShipmentDate" value="@b.ShipmentDate.ToString("yyyy-MM-dd")" /></label><label>Arrival Date<input type="date" name="ArrivalDate" value="@b.ArrivalDate.ToString("yyyy-MM-dd")" /></label><label>Agent<select name="Agent">@foreach(var x in Model.Lookups.Agents){<option selected="@(x.Name==b.Agent)">@x.Name</option>}</select></label><label>Bank<select name="Bank">@foreach(var x in Model.Lookups.Banks){<option selected="@(x.Name==b.Bank)">@x.Name</option>}</select></label><label>Detention Free Days<select name="DetentionFreeDays"><option>7</option><option>14</option><option>21</option><option>28</option></select></label><label>Free Time To<input type="date" name="FreeTimeTo" value="@b.FreeTimeTo.ToString("yyyy-MM-dd")" /></label>
+</div></section>
+<section class="form-section"><h3>Financials</h3><div class="field-grid"><label>Weight<input type="number" step="0.01" name="Weight" value="@b.Weight" data-calc="weight" /></label><label>Price<input type="number" step="0.01" name="Price" value="@b.Price" data-calc="price" /></label><label>Total Amount<input type="number" step="0.01" name="TotalAmount" value="@b.TotalAmount" data-calc-output="total" /></label><label>Commission<input type="number" step="0.01" name="Commission" value="@b.Commission" /></label><label>Advance Amount<input type="number" step="0.01" name="AdvanceAmount" value="@b.AdvanceAmount" data-calc="advance" /></label><label>Advance Paid<input type="number" step="0.01" name="AdvancePaid" value="@b.AdvancePaid" data-calc="paid" /></label><label>Remaining Advance<input type="number" step="0.01" name="RemainingAdvance" value="@b.RemainingAdvance" data-calc-output="remaining" /></label></div></section>
+<section class="form-section"><h3>Document Charges</h3><div class="field-grid"><label>Doc Weight<input type="number" step="0.01" name="DocWeight" value="@b.DocWeight" data-calc="docweight" /></label><label>Doc Per Ton Amount<input type="number" step="0.01" name="DocPerTonAmount" value="@b.DocPerTonAmount" data-calc="docrate" /></label><label>Doc Total Amount<input type="number" step="0.01" name="DocTotalAmount" value="@b.DocTotalAmount" data-calc-output="doctotal" /></label><label>Status<select name="Status">@foreach(var x in Model.Lookups.Statuses){<option selected="@(x.Name==b.Status)">@x.Name</option>}</select></label></div></section>
+</div>
+<div class="sticky-actions"><a class="btn btn-ghost" href="/Bookings">Cancel</a><button class="btn btn-primary" type="submit">Save Booking</button></div>
+</form>

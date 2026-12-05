@@ -1,0 +1,5 @@
+@model DeliveryOrderVm
+@{ ViewData["Title"] = Model.DoNumber; }
+@await Html.PartialAsync("_PageHeader", new PageHeaderVm(Model.DoNumber, "Delivery order details, lot linkage and billing readiness.", "Create Invoice", "/Invoices/Create", "Back", "/DeliveryOrders"))
+<section class="summary-grid"><div class="summary-card"><span>Buyer</span><strong>@Model.Buyer</strong></div><div class="summary-card"><span>Quantity</span><strong>@Model.Quantity</strong></div><div class="summary-card"><span>Validity</span><strong>@Model.ValidityDate.ToString("MMM dd")</strong></div><div class="summary-card"><span>Status</span>@await Html.PartialAsync("_StatusBadge", new StatusBadgeVm(Model.Status, Model.Status=="Active"?"green":Model.Status=="Expired"?"red":"slate"))</div></section>
+<section class="panel"><dl class="details-list"><dt>Lot No</dt><dd>@Model.LotNo</dd><dt>Item</dt><dd>@Model.Item</dd><dt>Godown</dt><dd>@Model.Godown</dd><dt>Broker</dt><dd>@Model.Broker</dd><dt>Weight Option</dt><dd>@Model.WeightOption</dd><dt>Available In Hand</dt><dd>@Model.AvailableInHand</dd></dl></section>

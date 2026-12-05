@@ -1,0 +1,4 @@
+@model IReadOnlyList<ReportCardVm>
+@{ ViewData["Title"] = "Reports"; }
+@await Html.PartialAsync("_PageHeader", new PageHeaderVm("Reports", "Mock report center prepared for PDF/Excel generation in Phase 2.", null, null, null, null))
+<section class="report-grid">@foreach(var r in Model){<article class="report-card tone-@r.Accent"><span aria-hidden="true">@r.Title.Substring(0, Math.Min(2, r.Title.Length)).ToUpperInvariant()</span><h3>@r.Title</h3><p>@r.Description</p><div class="report-actions"><button class="btn btn-secondary">Export PDF</button><button class="btn btn-ghost">Export Excel</button></div></article>}</section>

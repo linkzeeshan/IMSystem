@@ -1,0 +1,113 @@
+@model LookupPageVm
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+@await Html.PartialAsync("_PageHeader", new PageHeaderVm(Model.Title, Model.Description, $"New {Model.SingularTitle}", "#new", "Back to Settings", "/Settings"))
+@await Html.PartialAsync("_FilterBar", new FilterBarVm($"Search {Model.Title.ToLower()}...", null))
+
+<div class="table-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Code</th>
+                <th>Contact / Extra</th>
+                <th>Description</th>
+                <th>Sort</th>
+                <th>Status</th>
+                <th>Updated</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td><strong>@item.Name</strong></td>
+                    <td>@item.Code</td>
+                    <td>@(item.Email ?? item.Phone ?? item.Extra1 ?? "-")</td>
+                    <td>@item.Description</td>
+                    <td>@item.SortOrder</td>
+                    <td>@await Html.PartialAsync("_StatusBadge", new StatusBadgeVm(item.IsActive ? "Active" : "Inactive", item.IsActive ? "green" : "slate"))</td>
+                    <td>@item.UpdatedOn.ToString("MMM dd")</td>
+                    <td>
+                        <div class="row-actions">
+                            <button type="button" data-open-modal="edit-@item.Id">Edit</button>
+                            <form asp-action="Toggle" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="type" value="@Model.Type" />
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit">@(item.IsActive ? "Deactivate" : "Activate")</button>
+                            </form>
+                            <form asp-action="Delete" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="type" value="@Model.Type" />
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="modal" id="new" role="dialog" aria-modal="true" aria-labelledby="new-modal-title" aria-hidden="true">
+    <div class="modal-card">
+        <button type="button" class="modal-close" data-close-modal aria-label="Close dialog">×</button>
+        <h3 id="new-modal-title">New @Model.SingularTitle</h3>
+        <form asp-action="Upsert" method="post" class="modal-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="type" value="@Model.Type" />
+            <input type="hidden" name="item.Type" value="@Model.Type" />
+            <label>Name<input name="item.Name" required /></label>
+            <label>Code<input name="item.Code" /></label>
+            <label>Email<input name="item.Email" /></label>
+            <label>Phone<input name="item.Phone" /></label>
+            <label>Description<textarea name="item.Description"></textarea></label>
+            <label>Sort Order<input name="item.SortOrder" type="number" value="10" /></label>
+            <label>Status<select name="item.IsActive"><option value="true">Active</option><option value="false">Inactive</option></select></label>
+            <button class="btn btn-primary" type="submit">Save</button>
+        </form>
+    </div>
+</div>
+
+@foreach (var item in Model.Items)
+{
+    <div class="modal" id="edit-@item.Id" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title-@item.Id" aria-hidden="true">
+        <div class="modal-card">
+            <button type="button" class="modal-close" data-close-modal aria-label="Close dialog">×</button>
+            <h3 id="edit-modal-title-@item.Id">Edit @item.Name</h3>
+            <form asp-action="Upsert" method="post" class="modal-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="type" value="@Model.Type" />
+                <input type="hidden" name="item.Id" value="@item.Id" />
+                <input type="hidden" name="item.Type" value="@Model.Type" />
+                <label>Name<input name="item.Name" value="@item.Name" required /></label>
+                <label>Code<input name="item.Code" value="@item.Code" /></label>
+                <label>Email<input name="item.Email" value="@item.Email" /></label>
+                <label>Phone<input name="item.Phone" value="@item.Phone" /></label>
+                <label>Description<textarea name="item.Description">@item.Description</textarea></label>
+                <label>Sort Order<input name="item.SortOrder" type="number" value="@item.SortOrder" /></label>
+                <label>
+                    Status
+                    <select name="item.IsActive">
+                        @if (item.IsActive)
+                        {
+                            <option value="true" selected>Active</option>
+                            <option value="false">Inactive</option>
+                        }
+                        else
+                        {
+                            <option value="true">Active</option>
+                            <option value="false" selected>Inactive</option>
+                        }
+                    </select>
+                </label>
+                <button class="btn btn-primary" type="submit">Save</button>
+            </form>
+        </div>
+    </div>
+}
