@@ -10,12 +10,18 @@ public static class IdentityBootstrapper
     public static async Task EnsureInitialAdminAsync(IServiceProvider services, IConfiguration configuration)
     {
         await using var scope = services.CreateAsyncScope();
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
-        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
 
-        if (!await roleManager.RoleExistsAsync(AdministratorRole))
+        var administratorRole = await roleManager.FindByNameAsync(AdministratorRole);
+        if (administratorRole is null)
         {
-            var roleResult = await roleManager.CreateAsync(new IdentityRole(AdministratorRole));
+            administratorRole = new ApplicationRole(AdministratorRole)
+            {
+                Description = "Full system access",
+                IsActive = true
+            };
+            var roleResult = await roleManager.CreateAsync(administratorRole);
             if (!roleResult.Succeeded)
             {
                 throw new InvalidOperationException(
@@ -39,11 +45,15 @@ public static class IdentityBootstrapper
                 "The Identity database has no users. Set BootstrapAdmin:UserName, BootstrapAdmin:Email, and BootstrapAdmin:Password in a secret store to provision the first administrator.");
         }
 
-        var administrator = new IdentityUser
+        var administrator = new ApplicationUser
         {
             UserName = userName,
             Email = email,
-            LockoutEnabled = true
+            LockoutEnabled = true,
+            FullName = userName,
+            Role = administratorRole.Id,
+            IsActive = true,
+            IsDeleted = false
         };
         var createResult = await userManager.CreateAsync(administrator, password);
         if (!createResult.Succeeded)

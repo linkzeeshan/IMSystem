@@ -17,7 +17,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString, sqlServer => sqlServer.EnableRetryOnFailure()));
 
-builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
+builder.Services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
 {
     options.Password.RequiredLength = 12;
     options.Password.RequiredUniqueChars = 4;
@@ -61,6 +61,14 @@ builder.Services.AddControllersWithViews(options =>
 builder.Services.AddSingleton<IInventoryMockService, InventoryMockService>();
 
 var app = builder.Build();
+
+if (args.Contains("--create-admin=true", StringComparer.OrdinalIgnoreCase))
+{
+    Environment.ExitCode = await AdminProvisioningCommand.RunAsync(
+        app.Services,
+        connectionString);
+    return;
+}
 
 await IdentityBootstrapper.EnsureInitialAdminAsync(app.Services, app.Configuration);
 

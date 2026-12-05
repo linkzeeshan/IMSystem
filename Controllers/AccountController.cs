@@ -1,3 +1,4 @@
+using IMSystem.Web.Data;
 using IMSystem.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -7,12 +8,12 @@ namespace IMSystem.Web.Controllers;
 
 public sealed class AccountController : Controller
 {
-    private readonly UserManager<IdentityUser> _userManager;
-    private readonly SignInManager<IdentityUser> _signInManager;
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly SignInManager<ApplicationUser> _signInManager;
 
     public AccountController(
-        UserManager<IdentityUser> userManager,
-        SignInManager<IdentityUser> signInManager)
+        UserManager<ApplicationUser> userManager,
+        SignInManager<ApplicationUser> signInManager)
     {
         _userManager = userManager;
         _signInManager = signInManager;
@@ -43,7 +44,13 @@ public sealed class AccountController : Controller
         var login = model.UserNameOrEmail.Trim();
         var user = await _userManager.FindByNameAsync(login)
             ?? await _userManager.FindByEmailAsync(login);
-        var userName = user?.UserName;
+        if (user is null || !user.IsActive || user.IsDeleted)
+        {
+            ModelState.AddModelError(string.Empty, "The sign-in details are invalid.");
+            return View(model);
+        }
+
+        var userName = user.UserName;
         if (string.IsNullOrWhiteSpace(userName))
         {
             ModelState.AddModelError(string.Empty, "The sign-in details are invalid.");
@@ -127,7 +134,7 @@ public sealed class AccountController : Controller
     public IActionResult AccessDenied() => View();
 
     private async Task<AccountProfileViewModel> BuildProfileModelAsync(
-        IdentityUser user,
+        ApplicationUser user,
         AccountProfileViewModel? model = null)
     {
         model ??= new AccountProfileViewModel();

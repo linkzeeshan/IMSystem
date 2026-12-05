@@ -1,12 +1,32 @@
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace IMSystem.Web.Data;
 
-public sealed class ApplicationDbContext : IdentityDbContext<IdentityUser>
+public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, int>
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
     {
+    }
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+
+        builder.Entity<ApplicationUser>(entity =>
+        {
+            entity.Property(user => user.FullName).HasMaxLength(256);
+            entity.Property(user => user.Role).HasDefaultValue(3);
+            entity.Property(user => user.IsActive).HasDefaultValue(true);
+            entity.Property(user => user.CreatedAt).HasDefaultValueSql("(getutcdate())");
+            entity.Property(user => user.IsDeleted).HasDefaultValue(false);
+            entity.Property(user => user.Department).HasMaxLength(256);
+        });
+
+        builder.Entity<ApplicationRole>(entity =>
+        {
+            entity.Property(role => role.CreatedAt).HasDefaultValueSql("(getutcdate())");
+            entity.Property(role => role.IsActive).HasDefaultValue(true);
+        });
     }
 }

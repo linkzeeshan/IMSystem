@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace IMSystem.Web.Data.Migrations
 {
-    [DbContext(typeof(ApplicationDbContext))]
+    [DbContext(typeof(LegacyApplicationDbContext))]
     [Migration("20261205191504_InitialIdentitySchema")]
     partial class InitialIdentitySchema
     {
