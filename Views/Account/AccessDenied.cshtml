@@ -1,0 +1,7 @@
+@{
+    ViewData["Title"] = "Access denied";
+}
+@await Html.PartialAsync("_PageHeader", new PageHeaderVm("Access denied", "Your account does not have permission to access this area.", null, null, "Go to dashboard", "/"))
+<section class="form-section">
+    <p class="muted">If you believe you need access, contact your InventoryOS administrator.</p>
+</section>

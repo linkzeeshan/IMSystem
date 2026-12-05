@@ -1,3 +1,4 @@
+@model LoginViewModel
 @{
     Layout = null;
     ViewData["Title"] = "Sign in";
@@ -23,24 +24,40 @@
                 <h1>Everything in its right place.</h1>
                 <p>Manage bookings, stock, deliveries and invoices from one connected workspace.</p>
             </div>
-            <span class="login-brand-footer">Phase 1 demonstration</span>
+            <span class="login-brand-footer">Secure access for your operations workspace</span>
         </section>
         <section class="login-content" aria-labelledby="login-title">
             <div class="login-card">
-                <span class="avatar login-avatar" aria-hidden="true">SA</span>
-                <p class="eyebrow">Demo account</p>
+                <span class="avatar login-avatar" aria-hidden="true">IM</span>
+                <p class="eyebrow">Inventory management</p>
                 <h2 id="login-title">Welcome back</h2>
-                <p class="login-description">Continue to the InventoryOS demo workspace.</p>
-                <div class="login-account">
-                    <span class="login-account-icon" aria-hidden="true">SA</span>
-                    <span><strong>System Administrator</strong><small>admin@inventory.local</small></span>
-                </div>
-                <button class="btn btn-primary login-submit" type="button" data-demo-signin>Continue as demo user</button>
-                <p class="login-notice">Demo only. Signing in does not authenticate you or protect portal routes.</p>
+                <p class="login-description">Sign in to continue to InventoryOS.</p>
+                @if (TempData["StatusMessage"] is string statusMessage)
+                {
+                    <p class="inline-success" role="status">@statusMessage</p>
+                }
+                <form asp-controller="Account" asp-action="Login" method="post" class="login-form">
+                    <input asp-for="ReturnUrl" type="hidden" />
+                    <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+                    <div class="field-grid">
+                        <label asp-for="UserNameOrEmail">
+                            <span>Username or email</span>
+                            <input asp-for="UserNameOrEmail" autocomplete="username" autofocus />
+                            <span asp-validation-for="UserNameOrEmail" class="field-validation-error"></span>
+                        </label>
+                        <label asp-for="Password">
+                            <span>Password</span>
+                            <input asp-for="Password" autocomplete="current-password" />
+                            <span asp-validation-for="Password" class="field-validation-error"></span>
+                        </label>
+                    </div>
+                    <label class="login-remember"><input asp-for="RememberMe" /> Keep me signed in</label>
+                    <button class="btn btn-primary login-submit" type="submit">Sign in</button>
+                </form>
+                <p class="login-notice">Accounts are provisioned by your administrator. Contact them if you need access.</p>
             </div>
             <footer class="login-footer">InventoryOS · Operations workspace</footer>
         </section>
     </main>
-    <script src="~/js/app-ui.js" asp-append-version="true"></script>
 </body>
 </html>

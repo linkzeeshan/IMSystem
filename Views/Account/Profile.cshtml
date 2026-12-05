@@ -1,0 +1,50 @@
+@model AccountProfileViewModel
+@{
+    ViewData["Title"] = "My profile";
+}
+@await Html.PartialAsync("_PageHeader", new PageHeaderVm("My profile", "Review your account and keep your sign-in credentials up to date."))
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <p class="inline-success" role="status">@statusMessage</p>
+}
+<form asp-controller="Account" asp-action="ChangePassword" method="post" class="form-shell">
+    <div asp-validation-summary="All" class="validation-summary" role="alert"></div>
+    <div class="form-grid">
+        <section class="form-section">
+            <h3>Account information</h3>
+            <div class="field-grid account-profile-fields">
+                <div><small>Username</small><strong>@Model.UserName</strong></div>
+                <div><small>Email</small><strong>@Model.Email</strong></div>
+                <div>
+                    <small>Roles</small>
+                    <strong>@(Model.Roles.Count == 0 ? "No roles assigned" : string.Join(", ", Model.Roles))</strong>
+                </div>
+            </div>
+        </section>
+        <section class="form-section">
+            <h3>Change password</h3>
+            <p class="muted">Use your current password and choose a new password that meets the security requirements.</p>
+            <div class="field-grid">
+                <label asp-for="CurrentPassword">
+                    <span>Current password</span>
+                    <input asp-for="CurrentPassword" autocomplete="current-password" />
+                    <span asp-validation-for="CurrentPassword" class="field-validation-error"></span>
+                </label>
+                <label asp-for="NewPassword">
+                    <span>New password</span>
+                    <input asp-for="NewPassword" autocomplete="new-password" />
+                    <span asp-validation-for="NewPassword" class="field-validation-error"></span>
+                </label>
+                <label asp-for="ConfirmNewPassword">
+                    <span>Confirm new password</span>
+                    <input asp-for="ConfirmNewPassword" autocomplete="new-password" />
+                    <span asp-validation-for="ConfirmNewPassword" class="field-validation-error"></span>
+                </label>
+            </div>
+        </section>
+    </div>
+    <div class="sticky-actions">
+        <a class="btn btn-ghost" asp-controller="Dashboard" asp-action="Index">Cancel</a>
+        <button class="btn btn-primary" type="submit">Update password</button>
+    </div>
+</form>

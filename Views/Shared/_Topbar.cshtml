@@ -1,3 +1,10 @@
+@{
+    var displayName = User.Identity?.Name ?? "Account";
+    var email = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "Signed in";
+    var initials = displayName.Length > 1
+        ? displayName[..2].ToUpperInvariant()
+        : displayName.ToUpperInvariant();
+}
 <header class="topbar">
     <button class="icon-btn sidebar-toggle" type="button" data-toggle-sidebar aria-label="Collapse navigation" aria-controls="sidebar" aria-expanded="true" title="Collapse navigation">
         <svg class="sidebar-toggle-wide-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="M9 4.5v15" /><path class="sidebar-toggle-chevron" d="m15 9-3 3 3 3" /></svg>
@@ -6,19 +13,20 @@
     <span class="workspace-label">Inventory Management · Operations</span>
     <div class="top-actions">
         <div class="profile-menu-wrap">
-            <button class="profile-pill" type="button" data-profile-toggle aria-label="Account menu for System Administrator" aria-controls="profile-menu" aria-expanded="false">
-                <span class="avatar" aria-hidden="true">SA</span>
-                <span class="profile-name">System Administrator</span>
+            <button class="profile-pill" type="button" data-profile-toggle aria-label="Account menu for @displayName" aria-controls="profile-menu" aria-expanded="false">
+                <span class="avatar" aria-hidden="true">@initials</span>
+                <span class="profile-name">@displayName</span>
                 <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m6 8 4 4 4-4" /></svg>
             </button>
             <div class="profile-menu" id="profile-menu" hidden>
                 <div class="profile-menu-heading">
-                    <span class="avatar" aria-hidden="true">SA</span>
-                    <span><strong>System Administrator</strong><small>admin@inventory.local</small></span>
+                    <span class="avatar" aria-hidden="true">@initials</span>
+                    <span><strong>@displayName</strong><small>@email</small></span>
                 </div>
-                <a asp-controller="Users" asp-action="Details" asp-route-id="1">View my profile</a>
-                <button type="button" data-demo-signout>Sign out <span>Demo</span></button>
-                <p>Demo account only. Sign out returns to the demo sign-in page.</p>
+                <a asp-controller="Account" asp-action="Profile">View my profile</a>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit">Sign out</button>
+                </form>
             </div>
         </div>
     </div>

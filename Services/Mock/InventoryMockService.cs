@@ -348,7 +348,7 @@ public sealed class InventoryMockService : IInventoryMockService
             _lookups.Add(new LookupItemVm { Id = id++, Type = type, Name = name, Code = code, Description = desc, Email = email, Phone = phone, Extra1 = extra1, Extra2 = extra2, SortOrder = sort, Color = color, IsTerminal = terminal, IsActive = active, UpdatedOn = DateTime.Today.AddDays(-sort) });
         }
         foreach (var x in new[] { "Al Noor Trading", "Pearl Commodities", "Atlas Imports", "Crescent Fibers", "Metro Textiles", "Blue Ocean Traders", "Pak Gulf Enterprises", "Horizon Logistics", "Prime Polymer Co", "Eastern Exports" }) add("companies", x, x.Split(' ')[0].ToUpperInvariant()[..Math.Min(3, x.Split(' ')[0].Length)]);
-        foreach (var x in new[] { "Rapid Clear Agency", "Karachi Port Services", "Falcon Forwarders", "Ocean Gate Agents", "Swift Customs", "Noble Clearing", "PortLink Agency", "Crescent Agency" }) add("agents", x, x.Split(' ')[0].ToUpperInvariant()[..3], email:$"info@{x.Replace(" ","").ToLower()}.com", phone:"+92 300 555 0101");
+        foreach (var x in new[] { "Rapid Clear Agency", "Karachi Port Services", "Falcon Forwarders", "Ocean Gate Agents", "Swift Customs", "Noble Clearing", "PortLink Agency", "Crescent Agency" }) add("agents", x, x.Split(' ')[0].ToUpperInvariant()[..3], email:$"info@{x.Replace(" ","").ToLowerInvariant()}.com", phone:"+92 300 555 0101");
         add("banks", "HBL", "HBL", "Primary trade finance bank", extra1:"Al Noor Trading", extra2:"PK00HABB000000", sort:1);
         add("banks", "Meezan Bank", "MZN", "Islamic banking trade account", extra1:"Pearl Commodities", extra2:"PK00MEZN000001", sort:2);
         add("banks", "UBL", "UBL", "Letter of credit processing", extra1:"Atlas Imports", extra2:"PK00UNIL000002", sort:3);
@@ -363,14 +363,14 @@ public sealed class InventoryMockService : IInventoryMockService
         add("booking-statuses", "Cancelled", "CANCELLED", "Booking cancelled", sort:6, color:"red", terminal:true);
         foreach (var x in new[] { "Maersk", "MSC", "CMA CGM", "Hapag-Lloyd", "ONE Line", "Evergreen" }) add("shipping-lines", x, x.Replace(" ","").ToUpperInvariant()[..Math.Min(4,x.Replace(" ","").Length)], phone:"+92 21 111 222 333");
         foreach (var x in new[] { "China", "Thailand", "UAE", "Saudi Arabia", "Malaysia", "Vietnam", "Indonesia", "Pakistan" }) add("countries", x, x[..2].ToUpperInvariant());
-        foreach (var x in new[] { "Zain Traders", "Royal Buyers", "Apex Mills", "Eastern Fabric", "Gul Ahmed Unit", "Sapphire Processing", "Nishat Supply", "Faisal Weaving" }) add("parties", x, x.Split(' ')[0].ToUpperInvariant()[..3], extra1:"Purchase Manager", email:$"orders@{x.Replace(" ","").ToLower()}.com", phone:"+92 321 777 0101");
-        foreach (var x in new[] { "Polyester Yarn", "PTA", "MEG", "Chips", "POY", "FDY", "DTY", "PSF", "Additives", "Packaging Bag" }) add("items", x, x.Replace(" ","").ToUpperInvariant()[..Math.Min(4,x.Replace(" ","").Length)], extra1:x.Contains("Yarn")?"KG":"Ton");
+        foreach (var x in new[] { "Zain Traders", "Royal Buyers", "Apex Mills", "Eastern Fabric", "Gul Ahmed Unit", "Sapphire Processing", "Nishat Supply", "Faisal Weaving" }) add("parties", x, x.Split(' ')[0].ToUpperInvariant()[..3], extra1:"Purchase Manager", email:$"orders@{x.Replace(" ","").ToLowerInvariant()}.com", phone:"+92 321 777 0101");
+        foreach (var x in new[] { "Polyester Yarn", "PTA", "MEG", "Chips", "POY", "FDY", "DTY", "PSF", "Additives", "Packaging Bag" }) add("items", x, x.Replace(" ","").ToUpperInvariant()[..Math.Min(4,x.Replace(" ","").Length)], extra1:x.Contains("Yarn", StringComparison.Ordinal)?"KG":"Ton");
         add("godowns", "North Godown", "NG", "Main high volume storage", extra1:"SITE-A", extra2:"12000", sort:1);
         add("godowns", "South Godown", "SG", "Dispatch side storage", extra1:"SITE-B", extra2:"8000", sort:2);
         add("godowns", "Port Godown", "PG", "Near port temporary stock", extra1:"KPT", extra2:"5000", sort:3);
         add("godowns", "Factory Godown", "FG", "Production side storage", extra1:"Plant-1", extra2:"15000", sort:4);
-        foreach (var x in new[] { "Zain Traders", "Royal Buyers", "Apex Mills", "Eastern Fabric", "Gul Ahmed Unit", "Sapphire Processing" }) add("buyers", x, x.Split(' ')[0].ToUpperInvariant()[..3], email:$"buying@{x.Replace(" ","").ToLower()}.com", phone:"+92 321 888 0101");
-        foreach (var x in new[] { "Iqbal Broker", "Saeed & Co", "Khan Associates", "Trade Bridge", "Port Bazaar", "Capital Brokers" }) add("brokers", x, x.Split(' ')[0].ToUpperInvariant()[..3], email:$"desk@{x.Replace(" ","").Replace("&","").ToLower()}.com", phone:"+92 300 999 0101");
+        foreach (var x in new[] { "Zain Traders", "Royal Buyers", "Apex Mills", "Eastern Fabric", "Gul Ahmed Unit", "Sapphire Processing" }) add("buyers", x, x.Split(' ')[0].ToUpperInvariant()[..3], email:$"buying@{x.Replace(" ","").ToLowerInvariant()}.com", phone:"+92 321 888 0101");
+        foreach (var x in new[] { "Iqbal Broker", "Saeed & Co", "Khan Associates", "Trade Bridge", "Port Bazaar", "Capital Brokers" }) add("brokers", x, x.Split(' ')[0].ToUpperInvariant()[..3], email:$"desk@{x.Replace(" ","").Replace("&","").ToLowerInvariant()}.com", phone:"+92 300 999 0101");
         foreach (var x in new[] { "Bag", "CTN", "Pallet", "Bundle", "Roll" }) add("packing-types", x, x.ToUpperInvariant(), sort:Array.IndexOf(new[] {"Bag","CTN","Pallet","Bundle","Roll"}, x)+1);
     }
 

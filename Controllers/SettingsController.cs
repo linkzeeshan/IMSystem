@@ -1,9 +1,11 @@
 using IMSystem.Web.Services.Contracts;
 using IMSystem.Web.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IMSystem.Web.Controllers;
 
+[Authorize(Roles = "Admin")]
 public sealed class SettingsController : Controller
 {
     private readonly IInventoryMockService _mock;
