@@ -1,4 +1,4 @@
-namespace IMSystem.ViewModels;
+namespace IMSystem.Web.ViewModels;
 
 public sealed class PageActionVm
 {
@@ -44,6 +44,7 @@ public sealed class LookupPageVm
     public string Description { get; set; } = "";
     public IReadOnlyList<LookupItemVm> Items { get; set; } = Array.Empty<LookupItemVm>();
     public IReadOnlyList<string> Fields { get; set; } = Array.Empty<string>();
+    public PaginationVm Pagination { get; set; } = new();
 }
 
 public sealed class SettingsLandingCardVm
@@ -130,6 +131,7 @@ public sealed class BookingListViewModel
     public IReadOnlyList<LookupItemVm> Countries { get; set; } = Array.Empty<LookupItemVm>();
     public IReadOnlyList<LookupItemVm> Parties { get; set; } = Array.Empty<LookupItemVm>();
     public IReadOnlyList<LookupItemVm> ShippingLines { get; set; } = Array.Empty<LookupItemVm>();
+    public PaginationVm Pagination { get; set; } = new();
 }
 
 public sealed class BookingFormViewModel
@@ -168,6 +170,7 @@ public sealed class StockListViewModel
     public IReadOnlyList<LookupItemVm> Godowns { get; set; } = Array.Empty<LookupItemVm>();
     public IReadOnlyList<LookupItemVm> Items { get; set; } = Array.Empty<LookupItemVm>();
     public IReadOnlyList<LookupItemVm> PackingTypes { get; set; } = Array.Empty<LookupItemVm>();
+    public PaginationVm Pagination { get; set; } = new();
 }
 
 public sealed class DeliveryOrderVm
@@ -197,6 +200,7 @@ public sealed class DeliveryOrderListViewModel
     public IReadOnlyList<LookupItemVm> Godowns { get; set; } = Array.Empty<LookupItemVm>();
     public IReadOnlyList<LookupItemVm> Items { get; set; } = Array.Empty<LookupItemVm>();
     public IReadOnlyList<StockLotVm> Lots { get; set; } = Array.Empty<StockLotVm>();
+    public PaginationVm Pagination { get; set; } = new();
 }
 
 public sealed class InvoiceVm
@@ -221,6 +225,7 @@ public sealed class InvoiceListViewModel
 {
     public IReadOnlyList<InvoiceVm> Invoices { get; set; } = Array.Empty<InvoiceVm>();
     public IReadOnlyList<DeliveryOrderVm> AvailableDos { get; set; } = Array.Empty<DeliveryOrderVm>();
+    public PaginationVm Pagination { get; set; } = new();
 }
 
 public sealed class UserVm
@@ -251,6 +256,13 @@ public sealed class UserManagementViewModel
 {
     public IReadOnlyList<UserVm> Users { get; set; } = Array.Empty<UserVm>();
     public IReadOnlyList<RoleVm> Roles { get; set; } = Array.Empty<RoleVm>();
+    public PaginationVm Pagination { get; set; } = new();
+}
+
+public sealed class RoleListViewModel
+{
+    public IReadOnlyList<RoleVm> Roles { get; set; } = Array.Empty<RoleVm>();
+    public PaginationVm Pagination { get; set; } = new();
 }
 
 public sealed class ReportCardVm

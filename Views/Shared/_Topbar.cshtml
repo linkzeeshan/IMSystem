@@ -5,7 +5,21 @@
     </button>
     <span class="workspace-label">Inventory Management · Operations</span>
     <div class="top-actions">
-        <a class="btn btn-primary" asp-controller="Bookings" asp-action="Create"><span aria-hidden="true">＋</span> New Booking</a>
-        <div class="profile-pill"><span class="avatar" aria-hidden="true">ZA</span><span>Zeeshan</span></div>
+        <div class="profile-menu-wrap">
+            <button class="profile-pill" type="button" data-profile-toggle aria-label="Account menu for System Administrator" aria-controls="profile-menu" aria-expanded="false">
+                <span class="avatar" aria-hidden="true">SA</span>
+                <span class="profile-name">System Administrator</span>
+                <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m6 8 4 4 4-4" /></svg>
+            </button>
+            <div class="profile-menu" id="profile-menu" hidden>
+                <div class="profile-menu-heading">
+                    <span class="avatar" aria-hidden="true">SA</span>
+                    <span><strong>System Administrator</strong><small>admin@inventory.local</small></span>
+                </div>
+                <a asp-controller="Users" asp-action="Details" asp-route-id="1">View my profile</a>
+                <button type="button" data-demo-signout>Sign out <span>Demo</span></button>
+                <p>Demo account only. Sign out returns to the demo sign-in page.</p>
+            </div>
+        </div>
     </div>
 </header>

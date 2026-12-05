@@ -1,5 +1,5 @@
-using IMSystem.Services.Contracts;
-using IMSystem.Services.Mock;
+using IMSystem.Web.Services.Contracts;
+using IMSystem.Web.Services.Mock;
 
 var builder = WebApplication.CreateBuilder(args);
 

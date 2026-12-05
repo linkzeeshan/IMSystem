@@ -1,18 +1,22 @@
-using IMSystem.Services.Contracts;
-using IMSystem.ViewModels;
+using IMSystem.Web.Services.Contracts;
+using IMSystem.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 
-namespace IMSystem.Controllers;
+namespace IMSystem.Web.Controllers;
 
 public sealed class SettingsController : Controller
 {
     private readonly IInventoryMockService _mock;
     public SettingsController(IInventoryMockService mock) => _mock = mock;
     public IActionResult Index() => View(_mock.GetSettingsCards());
-    public IActionResult Lookup(string type, string? search, string? status)
+    public IActionResult Lookup(string type, string? search, string? status, int page = 1)
     {
         bool? active = status == "active" ? true : status == "inactive" ? false : null;
-        return View(_mock.GetLookupPage(type, search, active));
+        var model = _mock.GetLookupPage(type, search, active);
+        var paged = PaginationHelper.GetPage(model.Items, page);
+        model.Items = paged.Items;
+        model.Pagination = paged.Pagination;
+        return View(model);
     }
     [HttpPost]
     [ValidateAntiForgeryToken]

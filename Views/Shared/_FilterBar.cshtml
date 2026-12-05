@@ -1,13 +1,13 @@
 @model FilterBarVm
-<form method="get" class="filter-card" role="search">
+<form method="get" class="filter-card @(Model.Status == "booking" || Model.Status == "search-only" ? "listing-search-filter" : "") @(Model.Status == "booking" ? "booking-filter-card" : "")" role="search">
     <label class="search-field"><span aria-hidden="true">⌕</span><input type="search" name="search" value="@(Context.Request.Query["search"].ToString())" placeholder="@Model.Placeholder" aria-label="@Model.Placeholder" /></label>
-    @if (Model.Status == "booking")
+    @if (Model.Status == "booking" && !string.IsNullOrEmpty(Context.Request.Query["status"].ToString()))
     {
-        <select name="status" aria-label="Filter by status"><option value="">All statuses</option><option>TT Payable</option><option>Waiting for Documents</option><option>Bank In Process</option><option>Customs In Process</option><option>Gate Out Cleared</option><option>Cancelled</option></select>
+        <input type="hidden" name="status" value="@Context.Request.Query["status"].ToString()" />
     }
-    else
+    else if (Model.Status != "booking" && Model.Status != "search-only")
     {
         <select name="status" aria-label="Filter by status"><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
     }
-    <button class="btn btn-secondary" type="submit">Apply</button><a class="btn btn-ghost" href="@Context.Request.Path">Clear</a>
+    <button class="btn btn-secondary" type="submit">@(Model.Status == "booking" || Model.Status == "search-only" ? "Search" : "Apply")</button><a class="btn btn-ghost" href="@Context.Request.Path">Clear</a>
 </form>

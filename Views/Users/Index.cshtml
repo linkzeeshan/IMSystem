@@ -1,5 +1,36 @@
 @model UserManagementViewModel
 @{ ViewData["Title"] = "Users"; }
 @await Html.PartialAsync("_PageHeader", new PageHeaderVm("Users", "Manage accounts, roles, security state and access visibility.", "New User", "/Users/Create", "Export", "#"))
-@await Html.PartialAsync("_FilterBar", new FilterBarVm("Search users, email, roles...", null))
-<div class="table-card"><table class="data-table"><thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Phone</th><th>Department</th><th>Roles</th><th>Status</th><th>Last Login</th><th></th></tr></thead><tbody>@foreach(var u in Model.Users){<tr><td><a class="link-strong" href="/Users/Details/@u.Id">@u.FullName</a></td><td>@u.UserName</td><td>@u.Email</td><td>@u.Phone</td><td>@u.Department</td><td><div class="chips">@foreach(var r in u.Roles){<span class="chip mini">@r</span>}</div></td><td>@if(u.IsLocked){@await Html.PartialAsync("_StatusBadge", new StatusBadgeVm("Locked", "red"))}else{@await Html.PartialAsync("_StatusBadge", new StatusBadgeVm(u.IsActive?"Active":"Inactive", u.IsActive?"green":"slate"))}</td><td>@(u.LastLogin?.ToString("MMM dd, h:mm tt") ?? "Never")</td><td><div class="row-actions"><a href="/Users/Details/@u.Id">View</a><a href="/Users/Edit/@u.Id">Edit</a><a href="#">Reset Password</a></div></td></tr>}</tbody></table></div>
+@await Html.PartialAsync("_FilterBar", new FilterBarVm("Search users, email, roles...", "search-only"))
+<div class="table-card users-table"><table class="data-table compact-list-table users-list-table">
+    <colgroup><col class="users-column-account" /><col class="users-column-contact" /><col class="users-column-department" /><col class="users-column-roles" /><col class="users-column-status" /><col class="users-column-login" /><col class="users-column-actions" /></colgroup>
+    <thead><tr><th>User</th><th>Contact</th><th>Department</th><th>Roles</th><th>Status</th><th>Last Login</th><th>Actions</th></tr></thead>
+    <tbody>
+    @foreach (var u in Model.Users)
+    {
+        <tr>
+            <td><a class="link-strong list-cell-primary" href="/Users/Details/@u.Id">@u.FullName</a><span class="list-cell-secondary">@u.UserName</span></td>
+            <td><strong class="list-cell-primary">@u.Email</strong><span class="list-cell-secondary">@u.Phone</span></td>
+            <td><span class="list-cell-primary">@u.Department</span></td>
+            <td><div class="chips users-role-list">@foreach (var role in u.Roles) { <span class="chip mini">@role</span> }</div></td>
+            <td>@if (u.IsLocked) { @await Html.PartialAsync("_StatusBadge", new StatusBadgeVm("Locked", "red")) } else { @await Html.PartialAsync("_StatusBadge", new StatusBadgeVm(u.IsActive ? "Active" : "Inactive", u.IsActive ? "green" : "slate")) }</td>
+            <td><span class="list-cell-primary">@(u.LastLogin?.ToString("MMM dd, yyyy") ?? "Never")</span><span class="list-cell-secondary">@(u.LastLogin?.ToString("h:mm tt") ?? "No sign-in yet")</span></td>
+            <td><div class="row-actions"><a href="/Users/Details/@u.Id">View</a><a href="/Users/Edit/@u.Id">Edit</a><a href="#" title="Reset password">Reset</a></div></td>
+        </tr>
+    }
+    </tbody>
+</table></div>
+<div class="mobile-cards users-mobile-cards">
+@foreach (var u in Model.Users)
+{
+    var status = u.IsLocked ? "Locked" : u.IsActive ? "Active" : "Inactive";
+    var tone = u.IsLocked ? "red" : u.IsActive ? "green" : "slate";
+    <a class="mobile-card listing-mobile-card" href="/Users/Details/@u.Id">
+        <div class="listing-mobile-heading"><strong>@u.FullName</strong>@await Html.PartialAsync("_StatusBadge", new StatusBadgeVm(status, tone))</div>
+        <span class="listing-mobile-primary">@u.UserName · @u.Department</span>
+        <div class="listing-mobile-meta"><span>@u.Email</span><span>@(u.LastLogin?.ToString("MMM dd") ?? "Never")</span></div>
+        <div class="chips users-mobile-roles">@foreach (var role in u.Roles) { <span class="chip mini">@role</span> }</div>
+    </a>
+}
+</div>
+@await Html.PartialAsync("_Pagination", Model.Pagination)

@@ -13,7 +13,7 @@ Fresh .NET 10 MVC rebuild of the Inventory Management System. This package is Ph
 ## Run
 ```bash
 dotnet restore IMSystem.slnx
-dotnet run --project IMSystem.csproj
+dotnet run --project IMSystem.Web.csproj
 ```
 
 Default URLs from `launchSettings.json`:
@@ -32,4 +32,4 @@ Default URLs from `launchSettings.json`:
 - Reports
 
 ## Phase 1 Boundary
-This version intentionally uses in-memory mock data through `IInventoryMockService`. Phase 2 should replace mock services with domain services, EF Core/Dapper repositories, SQL persistence, Identity authentication, audit logging, exports and PDF generation.
+This version intentionally uses in-memory mock data through `IInventoryMockService`. The profile menu and sign-in page are demo-only; signing out redirects to `/Account/Login`, but neither authentication nor route protection is enabled. Phase 2 should replace mock services with domain services, EF Core/Dapper repositories, SQL persistence, Identity authentication, audit logging, exports and PDF generation.

@@ -1,3 +1,3 @@
 <Solution>
-  <Project Path="IMSystem.csproj" />
+  <Project Path="IMSystem.Web.csproj" />
 </Solution>

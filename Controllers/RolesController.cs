@@ -1,11 +1,16 @@
-using IMSystem.Services.Contracts;
+using IMSystem.Web.Services.Contracts;
+using IMSystem.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 
-namespace IMSystem.Controllers;
+namespace IMSystem.Web.Controllers;
 
 public sealed class RolesController : Controller
 {
     private readonly IInventoryMockService _mock;
     public RolesController(IInventoryMockService mock) => _mock = mock;
-    public IActionResult Index() => View(_mock.GetRoles());
+    public IActionResult Index(int page = 1)
+    {
+        var paged = PaginationHelper.GetPage(_mock.GetRoles(), page);
+        return View(new RoleListViewModel { Roles = paged.Items, Pagination = paged.Pagination });
+    }
 }

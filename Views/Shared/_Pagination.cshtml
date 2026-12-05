@@ -1,0 +1,42 @@
+@model PaginationVm
+@using Microsoft.AspNetCore.WebUtilities
+@{
+    var query = Context.Request.Query
+        .Where(pair => !string.Equals(pair.Key, "page", StringComparison.OrdinalIgnoreCase))
+        .ToDictionary(pair => pair.Key, pair => (string?)pair.Value.ToString());
+    var baseUrl = QueryHelpers.AddQueryString(Context.Request.Path.ToString(), query);
+    var previousUrl = QueryHelpers.AddQueryString(baseUrl, "page", (Model.CurrentPage - 1).ToString());
+    var nextUrl = QueryHelpers.AddQueryString(baseUrl, "page", (Model.CurrentPage + 1).ToString());
+}
+<div class="pagination-bar">
+    @if (Model.TotalItems == 0)
+    {
+        <p>No records to display.</p>
+    }
+    else
+    {
+        <p>Showing @Model.StartItem-@Model.EndItem of @Model.TotalItems</p>
+    }
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="pagination-controls" aria-label="Pagination">
+            @if (Model.HasPreviousPage)
+            {
+                <a class="pagination-button" href="@previousUrl" aria-label="Previous page">Previous</a>
+            }
+            else
+            {
+                <span class="pagination-button disabled" aria-disabled="true">Previous</span>
+            }
+            <span class="pagination-current">Page <strong>@Model.CurrentPage</strong> of @Model.TotalPages</span>
+            @if (Model.HasNextPage)
+            {
+                <a class="pagination-button" href="@nextUrl" aria-label="Next page">Next</a>
+            }
+            else
+            {
+                <span class="pagination-button disabled" aria-disabled="true">Next</span>
+            }
+        </nav>
+    }
+</div>

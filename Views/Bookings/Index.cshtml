@@ -1,21 +1,45 @@
 @model BookingListViewModel
-@{ ViewData["Title"] = "Bookings"; var statuses = Model.Statuses.Select(x=>x.Name).ToList(); }
+@{ ViewData["Title"] = "Bookings"; var statuses = Model.Statuses.Select(x=>x.Name).ToList(); var activeStatus = Context.Request.Query["status"].ToString(); var activeSearch = Context.Request.Query["search"].ToString(); }
 @await Html.PartialAsync("_PageHeader", new PageHeaderVm("Bookings", "Manage import bookings, shipment documents, finance status and stock readiness.", "New Booking", "/Bookings/Create", "Export", "#"))
 @await Html.PartialAsync("_FilterBar", new FilterBarVm("Search booking no, BL, invoice, party, container...", "booking"))
-<div class="quick-tabs">
-    <a class="chip" href="/Bookings">All</a>
-    @foreach (var s in statuses) { <a class="chip" href="/Bookings?status=@Uri.EscapeDataString(s)">@s</a> }
+<nav class="quick-tabs booking-status-tabs" aria-label="Filter bookings by status">
+    <a class="chip @(string.IsNullOrEmpty(activeStatus) ? "active" : "")" href="@(string.IsNullOrEmpty(activeSearch) ? "/Bookings" : $"/Bookings?search={Uri.EscapeDataString(activeSearch)}")" aria-current="@(string.IsNullOrEmpty(activeStatus) ? "page" : null)">All</a>
+    @foreach (var s in statuses) { <a class="chip @(activeStatus.Equals(s, StringComparison.OrdinalIgnoreCase) ? "active" : "")" href="/Bookings?status=@Uri.EscapeDataString(s)@(string.IsNullOrEmpty(activeSearch) ? "" : $"&search={Uri.EscapeDataString(activeSearch)}")" aria-current="@(activeStatus.Equals(s, StringComparison.OrdinalIgnoreCase) ? "page" : null)">@s</a> }
+</nav>
+<div class="booking-results-heading">
+    <h2>Booking register</h2>
+    <span>@Model.Pagination.TotalItems @(Model.Pagination.TotalItems == 1 ? "record" : "records")</span>
 </div>
 <div class="table-card booking-table">
-<table class="data-table wide">
-<thead><tr><th>Booking No</th><th>Company</th><th>Shipping Line</th><th>BL No</th><th>Invoice No</th><th>Booking Date</th><th>Arrival</th><th>Party</th><th>Container</th><th>Weight</th><th>Total</th><th>Advance</th><th>Bank</th><th>Status</th><th></th></tr></thead>
+<table class="data-table booking-data-table">
+<colgroup><col class="booking-column-reference" /><col class="booking-column-shipment" /><col class="booking-column-dates" /><col class="booking-column-party" /><col class="booking-column-cargo" /><col class="booking-column-financial" /><col class="booking-column-bank" /><col class="booking-column-status" /><col class="booking-column-actions" /></colgroup>
+<thead><tr><th>Booking</th><th>Shipment</th><th>Dates</th><th>Party</th><th>Cargo</th><th>Financials</th><th>Bank</th><th>Status</th><th>Actions</th></tr></thead>
 <tbody>
 @foreach (var b in Model.Bookings)
 {
 <tr>
-<td><a class="link-strong" href="/Bookings/Details/@b.Id">@b.BookingNo</a></td><td>@b.Company</td><td>@b.ShippingLine</td><td>@b.BlNumber</td><td>@b.InvoiceNumber</td><td>@b.BookingDate.ToString("MMM dd")</td><td>@b.ArrivalDate.ToString("MMM dd")</td><td>@b.Party</td><td>@b.ContainerNumber</td><td>@b.Weight.ToString("N1")</td><td>@b.TotalAmount.ToString("C0")</td><td>@b.RemainingAdvance.ToString("C0")</td><td>@b.Bank</td><td>@await Html.PartialAsync("_StatusBadge", new StatusBadgeVm(b.Status, b.StatusTone))</td><td><div class="row-actions"><a href="/Bookings/Details/@b.Id">View</a><a href="/Bookings/Edit/@b.Id">Edit</a>@if(b.CanCreateStock){<a href="/Stock/Create">Create Stock</a>}</div></td>
+<td><a class="link-strong booking-cell-primary" href="/Bookings/Details/@b.Id">@b.BookingNo</a><span class="booking-cell-secondary">@b.Company</span></td>
+<td><strong class="booking-cell-primary">@b.ShippingLine</strong><span class="booking-cell-secondary">BL @b.BlNumber</span><span class="booking-cell-secondary">Invoice @b.InvoiceNumber</span></td>
+<td><strong class="booking-cell-primary">@b.BookingDate.ToString("MMM dd, yyyy")</strong><span class="booking-cell-secondary">Arrival @b.ArrivalDate.ToString("MMM dd")</span></td>
+<td><span class="booking-cell-primary">@b.Party</span></td>
+<td><strong class="booking-cell-primary">@b.ContainerNumber</strong><span class="booking-cell-secondary">@b.NumberOfContainers containers · @b.Weight.ToString("N1") weight</span></td>
+<td><strong class="booking-cell-primary">@b.TotalAmount.ToString("C0")</strong><span class="booking-cell-secondary">Advance @b.RemainingAdvance.ToString("C0")</span></td>
+<td><span class="booking-cell-primary">@b.Bank</span></td>
+<td>@await Html.PartialAsync("_StatusBadge", new StatusBadgeVm(b.Status, b.StatusTone))</td>
+<td><div class="row-actions"><a href="/Bookings/Details/@b.Id">View</a><a href="/Bookings/Edit/@b.Id">Edit</a>@if(b.CanCreateStock){<a href="/Stock/Create">Stock</a>}</div></td>
 </tr>
 }
 </tbody></table>
 </div>
-<div class="mobile-cards booking-mobile-cards">@foreach(var b in Model.Bookings){<a class="mobile-card" href="/Bookings/Details/@b.Id"><div><strong>@b.BookingNo</strong><span>@b.Company · @b.Party</span></div>@await Html.PartialAsync("_StatusBadge", new StatusBadgeVm(b.Status, b.StatusTone))</a>}</div>
+<div class="mobile-cards booking-mobile-cards">
+@foreach (var b in Model.Bookings)
+{
+    <a class="mobile-card booking-mobile-card" href="/Bookings/Details/@b.Id">
+        <div class="booking-mobile-heading"><strong>@b.BookingNo</strong>@await Html.PartialAsync("_StatusBadge", new StatusBadgeVm(b.Status, b.StatusTone))</div>
+        <span class="booking-mobile-party">@b.Company · @b.Party</span>
+        <div class="booking-mobile-meta"><span>@b.ShippingLine · @b.ContainerNumber</span><strong>@b.TotalAmount.ToString("C0")</strong></div>
+        <span class="booking-mobile-date">Arrival @b.ArrivalDate.ToString("MMM dd, yyyy")</span>
+    </a>
+}
+</div>
+@await Html.PartialAsync("_Pagination", Model.Pagination)

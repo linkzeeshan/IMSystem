@@ -1,6 +1,6 @@
-using IMSystem.ViewModels;
+using IMSystem.Web.ViewModels;
 
-namespace IMSystem.Services.Contracts;
+namespace IMSystem.Web.Services.Contracts;
 
 public interface IInventoryMockService
 {

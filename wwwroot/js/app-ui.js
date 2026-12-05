@@ -7,6 +7,10 @@
     const backdrop = $("#mobile-backdrop");
     const mobileNavigation = window.matchMedia("(max-width: 760px)");
     const collapsedPreferenceKey = "inventoryos.sidebar-collapsed";
+    const demoSignedOutKey = "inventoryos-demo-signed-out";
+    const profileToggle = $("[data-profile-toggle]");
+    const profileMenu = $("#profile-menu");
+    const profileMenuWrap = $(".profile-menu-wrap");
     let sidebarCollapsed = localStorage.getItem(collapsedPreferenceKey) === "true";
 
     function setSidebarOpen(isOpen) {
@@ -49,6 +53,30 @@
     mobileNavigation.addEventListener("change", updateSidebarMode);
     updateSidebarMode();
 
+    function setProfileMenuOpen(isOpen) {
+        if (!profileMenu || !profileToggle) return;
+        profileMenu.hidden = !isOpen;
+        profileToggle.setAttribute("aria-expanded", String(isOpen));
+        if (isOpen) $("a, button", profileMenu)?.focus();
+    }
+
+    profileToggle?.addEventListener("click", () => {
+        setProfileMenuOpen(profileMenu?.hidden ?? true);
+    });
+    document.addEventListener("click", event => {
+        if (!profileMenuWrap?.contains(event.target)) setProfileMenuOpen(false);
+    });
+    $$("[data-demo-signout]").forEach(button => {
+        button.addEventListener("click", () => {
+            sessionStorage.setItem(demoSignedOutKey, "true");
+            window.location.assign("/Account/Login");
+        });
+    });
+    $("[data-demo-signin]")?.addEventListener("click", () => {
+        sessionStorage.removeItem(demoSignedOutKey);
+        window.location.assign("/");
+    });
+
     $$("[data-close-toast]").forEach(button => {
         button.addEventListener("click", () => button.closest("[data-toast]")?.remove());
     });
@@ -85,6 +113,10 @@
     });
     document.addEventListener("keydown", event => {
         if (event.key !== "Escape") return;
+        if (profileMenu && !profileMenu.hidden) {
+            setProfileMenuOpen(false);
+            profileToggle?.focus();
+        }
         const openModal = $(".modal.open");
         if (openModal) closeModal(openModal);
         if (mobileNavigation.matches) setSidebarOpen(false);

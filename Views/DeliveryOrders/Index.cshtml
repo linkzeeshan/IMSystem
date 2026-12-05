@@ -1,5 +1,35 @@
 @model DeliveryOrderListViewModel
 @{ ViewData["Title"] = "Delivery Orders"; }
 @await Html.PartialAsync("_PageHeader", new PageHeaderVm("Delivery Orders", "Issue, monitor, and bill delivery orders against stock lots.", "New DO", "/DeliveryOrders/Create", "Export", "#"))
-@await Html.PartialAsync("_FilterBar", new FilterBarVm("Search DO, buyer, lot, broker...", null))
-<div class="table-card"><table class="data-table"><thead><tr><th>DO No</th><th>Date</th><th>Validity</th><th>Buyer</th><th>Item</th><th>Lot</th><th>Qty</th><th>Broker</th><th>Godown</th><th>Weight</th><th>Status</th><th></th></tr></thead><tbody>@foreach(var d in Model.Orders){<tr><td><a class="link-strong" href="/DeliveryOrders/Details/@d.Id">@d.DoNumber</a></td><td>@d.DoDate.ToString("MMM dd")</td><td>@d.ValidityDate.ToString("MMM dd") <small class="muted">(@(d.DaysToExpire<0?"Expired":d.DaysToExpire+"d"))</small></td><td>@d.Buyer</td><td>@d.Item</td><td>@d.LotNo</td><td>@d.Quantity</td><td>@d.Broker</td><td>@d.Godown</td><td>@d.WeightOption</td><td>@await Html.PartialAsync("_StatusBadge", new StatusBadgeVm(d.Status, d.Status=="Active"?"green":d.Status=="Expired"?"red":"slate"))</td><td><div class="row-actions"><a href="/DeliveryOrders/Details/@d.Id">View</a><a href="/DeliveryOrders/Edit/@d.Id">Edit</a><a href="/Invoices/Create">Invoice</a></div></td></tr>}</tbody></table></div>
+@await Html.PartialAsync("_FilterBar", new FilterBarVm("Search DO, buyer, lot, broker...", "search-only"))
+<div class="table-card delivery-table"><table class="data-table compact-list-table delivery-list-table">
+    <colgroup><col class="delivery-column-order" /><col class="delivery-column-buyer" /><col class="delivery-column-lot" /><col class="delivery-column-quantity" /><col class="delivery-column-validity" /><col class="delivery-column-broker" /><col class="delivery-column-status" /><col class="delivery-column-actions" /></colgroup>
+    <thead><tr><th>Delivery Order</th><th>Buyer / Item</th><th>Stock Lot</th><th>Quantity</th><th>Valid Until</th><th>Broker</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+    @foreach (var d in Model.Orders)
+    {
+        <tr>
+            <td><a class="link-strong list-cell-primary" href="/DeliveryOrders/Details/@d.Id">@d.DoNumber</a><span class="list-cell-secondary">Issued @d.DoDate.ToString("MMM dd, yyyy")</span></td>
+            <td><strong class="list-cell-primary">@d.Buyer</strong><span class="list-cell-secondary">@d.Item</span></td>
+            <td><strong class="list-cell-primary">@d.LotNo</strong><span class="list-cell-secondary">@d.Godown</span></td>
+            <td><strong class="list-cell-primary">@d.Quantity.ToString("N0")</strong><span class="list-cell-secondary">@d.WeightOption</span></td>
+            <td><strong class="list-cell-primary">@d.ValidityDate.ToString("MMM dd, yyyy")</strong><span class="list-cell-secondary">@(d.DaysToExpire < 0 ? "Expired" : $"{d.DaysToExpire} days left")</span></td>
+            <td><span class="list-cell-primary">@d.Broker</span></td>
+            <td>@await Html.PartialAsync("_StatusBadge", new StatusBadgeVm(d.Status, d.Status == "Active" ? "green" : d.Status == "Expired" ? "red" : "slate"))</td>
+            <td><div class="row-actions"><a href="/DeliveryOrders/Details/@d.Id">View</a><a href="/DeliveryOrders/Edit/@d.Id">Edit</a><a href="/Invoices/Create">Invoice</a></div></td>
+        </tr>
+    }
+    </tbody>
+</table></div>
+<div class="mobile-cards delivery-mobile-cards">
+@foreach (var d in Model.Orders)
+{
+    <a class="mobile-card listing-mobile-card" href="/DeliveryOrders/Details/@d.Id">
+        <div class="listing-mobile-heading"><strong>@d.DoNumber</strong>@await Html.PartialAsync("_StatusBadge", new StatusBadgeVm(d.Status, d.Status == "Active" ? "green" : d.Status == "Expired" ? "red" : "slate"))</div>
+        <span class="listing-mobile-primary">@d.Buyer · @d.Item</span>
+        <div class="listing-mobile-meta"><span>@d.LotNo · @d.Quantity.ToString("N0")</span><strong>@d.ValidityDate.ToString("MMM dd")</strong></div>
+        <span class="listing-mobile-secondary">@d.Godown · @d.WeightOption · @d.Broker</span>
+    </a>
+}
+</div>
+@await Html.PartialAsync("_Pagination", Model.Pagination)

@@ -1,0 +1,46 @@
+@{
+    Layout = null;
+    ViewData["Title"] = "Sign in";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - InventoryOS</title>
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/responsive.css" asp-append-version="true" />
+</head>
+<body class="login-page">
+    <main class="login-layout">
+        <section class="login-brand-panel" aria-label="InventoryOS">
+            <a class="login-brand" asp-controller="Dashboard" asp-action="Index">
+                <span class="brand-mark" aria-hidden="true">IM</span>
+                <span><strong>InventoryOS</strong><small>Operations workspace</small></span>
+            </a>
+            <div class="login-brand-copy">
+                <p class="eyebrow">Inventory management</p>
+                <h1>Everything in its right place.</h1>
+                <p>Manage bookings, stock, deliveries and invoices from one connected workspace.</p>
+            </div>
+            <span class="login-brand-footer">Phase 1 demonstration</span>
+        </section>
+        <section class="login-content" aria-labelledby="login-title">
+            <div class="login-card">
+                <span class="avatar login-avatar" aria-hidden="true">SA</span>
+                <p class="eyebrow">Demo account</p>
+                <h2 id="login-title">Welcome back</h2>
+                <p class="login-description">Continue to the InventoryOS demo workspace.</p>
+                <div class="login-account">
+                    <span class="login-account-icon" aria-hidden="true">SA</span>
+                    <span><strong>System Administrator</strong><small>admin@inventory.local</small></span>
+                </div>
+                <button class="btn btn-primary login-submit" type="button" data-demo-signin>Continue as demo user</button>
+                <p class="login-notice">Demo only. Signing in does not authenticate you or protect portal routes.</p>
+            </div>
+            <footer class="login-footer">InventoryOS · Operations workspace</footer>
+        </section>
+    </main>
+    <script src="~/js/app-ui.js" asp-append-version="true"></script>
+</body>
+</html>

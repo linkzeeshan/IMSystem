@@ -1,7 +1,8 @@
-using IMSystem.Services.Contracts;
-using IMSystem.ViewModels;
+using System.Collections.Frozen;
+using IMSystem.Web.Services.Contracts;
+using IMSystem.Web.ViewModels;
 
-namespace IMSystem.Services.Mock;
+namespace IMSystem.Web.Services.Mock;
 
 public sealed class InventoryMockService : IInventoryMockService
 {
@@ -13,7 +14,7 @@ public sealed class InventoryMockService : IInventoryMockService
     private readonly List<UserVm> _users = new();
     private readonly List<RoleVm> _roles = new();
 
-    private static readonly Dictionary<string, (string Title, string Singular, string Icon, string Description, string[] Fields)> LookupMeta = new()
+    private static readonly FrozenDictionary<string, (string Title, string Singular, string Icon, string Description, string[] Fields)> LookupMeta = new Dictionary<string, (string Title, string Singular, string Icon, string Description, string[] Fields)>(StringComparer.Ordinal)
     {
         ["companies"] = ("Companies", "Company", "🏢", "Companies used in booking and shipment records", new[] { "Name", "Code", "Description", "Status" }),
         ["agents"] = ("Agents", "Agent", "🧭", "Clearing and forwarding agents", new[] { "Name", "Email", "Phone", "Description", "Status" }),
@@ -27,7 +28,7 @@ public sealed class InventoryMockService : IInventoryMockService
         ["buyers"] = ("Buyers", "Buyer", "🛒", "Buyers used in delivery orders and invoices", new[] { "Name", "Phone", "Email", "Status" }),
         ["brokers"] = ("Brokers", "Broker", "👥", "Brokers linked with delivery orders", new[] { "Name", "Phone", "Email", "Status" }),
         ["packing-types"] = ("Packing Types", "Packing Type", "🧰", "Packing configurations for stock lots", new[] { "Name", "Code", "Status" })
-    };
+    }.ToFrozenDictionary(StringComparer.Ordinal);
 
     public InventoryMockService()
     {
@@ -73,7 +74,14 @@ public sealed class InventoryMockService : IInventoryMockService
         if (!string.IsNullOrWhiteSpace(search))
         {
             var s = search.Trim();
-            q = q.Where(x => new[] { x.BookingNo, x.Company, x.Party, x.BlNumber, x.InvoiceNumber, x.ContainerNumber, x.Status }.Any(v => v.Contains(s, StringComparison.OrdinalIgnoreCase)));
+            q = q.Where(x =>
+                x.BookingNo.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                x.Company.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                x.Party.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                x.BlNumber.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                x.InvoiceNumber.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                x.ContainerNumber.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                x.Status.Contains(s, StringComparison.OrdinalIgnoreCase));
         }
         return BuildBookingListVm(q.OrderByDescending(x=>x.BookingDate).ToList());
     }
@@ -116,7 +124,12 @@ public sealed class InventoryMockService : IInventoryMockService
         if (!string.IsNullOrWhiteSpace(search))
         {
             var s = search.Trim();
-            q = q.Where(x => new[] { x.LotNo, x.Godown, x.Item, x.ItemDescription, x.Packing }.Any(v => v.Contains(s, StringComparison.OrdinalIgnoreCase)));
+            q = q.Where(x =>
+                x.LotNo.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                x.Godown.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                x.Item.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                x.ItemDescription.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                x.Packing.Contains(s, StringComparison.OrdinalIgnoreCase));
         }
         return new StockListViewModel
         {
@@ -146,7 +159,14 @@ public sealed class InventoryMockService : IInventoryMockService
         if (!string.IsNullOrWhiteSpace(search))
         {
             var s = search.Trim();
-            q = q.Where(x => new[] { x.DoNumber, x.Buyer, x.Item, x.LotNo, x.Broker, x.Godown, x.Status }.Any(v => v.Contains(s, StringComparison.OrdinalIgnoreCase)));
+            q = q.Where(x =>
+                x.DoNumber.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                x.Buyer.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                x.Item.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                x.LotNo.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                x.Broker.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                x.Godown.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                x.Status.Contains(s, StringComparison.OrdinalIgnoreCase));
         }
         return new DeliveryOrderListViewModel
         {
@@ -222,8 +242,11 @@ public sealed class InventoryMockService : IInventoryMockService
 
     public LookupPageVm GetLookupPage(string type, string? search = null, bool? isActive = null)
     {
-        if (!LookupMeta.ContainsKey(type)) type = "companies";
-        var meta = LookupMeta[type];
+        if (!LookupMeta.TryGetValue(type, out var meta))
+        {
+            type = "companies";
+            meta = LookupMeta[type];
+        }
         var q = _lookups.Where(x => x.Type == type);
         if (!string.IsNullOrWhiteSpace(search)) q = q.Where(x => x.Name.Contains(search, StringComparison.OrdinalIgnoreCase) || x.Code.Contains(search, StringComparison.OrdinalIgnoreCase));
         if (isActive.HasValue) q = q.Where(x => x.IsActive == isActive.Value);

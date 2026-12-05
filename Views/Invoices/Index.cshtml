@@ -1,5 +1,35 @@
 @model InvoiceListViewModel
 @{ ViewData["Title"] = "Invoices"; }
 @await Html.PartialAsync("_PageHeader", new PageHeaderVm("Billing / Invoices", "Professional invoice board with delivery-order linkage and payment visibility.", "New Invoice", "/Invoices/Create", "Export", "#"))
-@await Html.PartialAsync("_FilterBar", new FilterBarVm("Search invoice, buyer, DO...", null))
-<div class="table-card"><table class="data-table"><thead><tr><th>Invoice No</th><th>Date</th><th>Buyer</th><th>Linked DOs</th><th>Items</th><th>Charges</th><th>Total</th><th>Status</th><th>Created By</th><th></th></tr></thead><tbody>@foreach(var i in Model.Invoices){<tr><td><a class="link-strong" href="/Invoices/Details/@i.Id">@i.InvoiceNo</a></td><td>@i.InvoiceDate.ToString("MMM dd")</td><td>@i.Buyer</td><td>@string.Join(", ", i.LinkedDos)</td><td>@i.ItemsAmount.ToString("C0")</td><td>@((i.Weight+i.Tulai+i.Plastic+i.Bardana+i.Cartage).ToString("C0"))</td><td><strong>@i.TotalAmount.ToString("C0")</strong></td><td>@await Html.PartialAsync("_StatusBadge", new StatusBadgeVm(i.PaymentStatus, i.PaymentStatus=="Paid"?"green":"amber"))</td><td>@i.CreatedBy</td><td><div class="row-actions"><a href="/Invoices/Details/@i.Id">View</a><a href="/Invoices/Preview/@i.Id">PDF Preview</a></div></td></tr>}</tbody></table></div>
+@await Html.PartialAsync("_FilterBar", new FilterBarVm("Search invoice, buyer, DO...", "search-only"))
+<div class="table-card invoice-table"><table class="data-table compact-list-table invoice-list-table">
+    <colgroup><col class="invoice-column-number" /><col class="invoice-column-buyer" /><col class="invoice-column-items" /><col class="invoice-column-charges" /><col class="invoice-column-total" /><col class="invoice-column-payment" /><col class="invoice-column-creator" /><col class="invoice-column-actions" /></colgroup>
+    <thead><tr><th>Invoice</th><th>Buyer / Delivery Orders</th><th>Items</th><th>Charges</th><th>Total</th><th>Payment</th><th>Created By</th><th>Actions</th></tr></thead>
+    <tbody>
+    @foreach (var i in Model.Invoices)
+    {
+        <tr>
+            <td><a class="link-strong list-cell-primary" href="/Invoices/Details/@i.Id">@i.InvoiceNo</a><span class="list-cell-secondary">@i.InvoiceDate.ToString("MMM dd, yyyy")</span></td>
+            <td><strong class="list-cell-primary">@i.Buyer</strong><span class="list-cell-secondary">DOs: @string.Join(", ", i.LinkedDos)</span></td>
+            <td><span class="list-cell-primary">@i.ItemsAmount.ToString("C0")</span></td>
+            <td><span class="list-cell-primary">@((i.Weight + i.Tulai + i.Plastic + i.Bardana + i.Cartage).ToString("C0"))</span></td>
+            <td><strong class="list-cell-primary">@i.TotalAmount.ToString("C0")</strong></td>
+            <td>@await Html.PartialAsync("_StatusBadge", new StatusBadgeVm(i.PaymentStatus, i.PaymentStatus == "Paid" ? "green" : "amber"))</td>
+            <td><span class="list-cell-primary">@i.CreatedBy</span></td>
+            <td><div class="row-actions"><a href="/Invoices/Details/@i.Id">View</a><a href="/Invoices/Preview/@i.Id">Preview</a></div></td>
+        </tr>
+    }
+    </tbody>
+</table></div>
+<div class="mobile-cards invoice-mobile-cards">
+@foreach (var i in Model.Invoices)
+{
+    <a class="mobile-card listing-mobile-card" href="/Invoices/Details/@i.Id">
+        <div class="listing-mobile-heading"><strong>@i.InvoiceNo</strong>@await Html.PartialAsync("_StatusBadge", new StatusBadgeVm(i.PaymentStatus, i.PaymentStatus == "Paid" ? "green" : "amber"))</div>
+        <span class="listing-mobile-primary">@i.Buyer</span>
+        <div class="listing-mobile-meta"><span>@i.InvoiceDate.ToString("MMM dd, yyyy")</span><strong>@i.TotalAmount.ToString("C0")</strong></div>
+        <span class="listing-mobile-secondary">Linked DOs: @string.Join(", ", i.LinkedDos)</span>
+    </a>
+}
+</div>
+@await Html.PartialAsync("_Pagination", Model.Pagination)

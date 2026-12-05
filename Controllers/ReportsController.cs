@@ -1,7 +1,7 @@
-using IMSystem.Services.Contracts;
+using IMSystem.Web.Services.Contracts;
 using Microsoft.AspNetCore.Mvc;
 
-namespace IMSystem.Controllers;
+namespace IMSystem.Web.Controllers;
 
 public sealed class ReportsController : Controller
 {
